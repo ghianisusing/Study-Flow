@@ -1,0 +1,32 @@
+{% extends "planner/layout.html" %}
+
+{% block title %}Login{% endblock %}
+
+{% block body %}
+<section class="auth-panel panel">
+    <div>
+        <p class="eyebrow">Welcome back</p>
+        <h1>Login</h1>
+        <p class="page-subtitle">Jump back into your study dashboard.</p>
+    </div>
+
+    {% if message %}
+    <div class="alert alert-danger">
+        {{ message }}
+    </div>
+    {% endif %}
+
+    <form method="POST" class="form-stack">
+        {% csrf_token %}
+        <div>
+            <label class="form-label">Username</label>
+            <input class="form-control" type="text" name="username" required>
+        </div>
+        <div>
+            <label class="form-label">Password</label>
+            <input class="form-control" type="password" name="password" required>
+        </div>
+        <button class="btn btn-primary w-100">Login</button>
+    </form>
+</section>
+{% endblock %}

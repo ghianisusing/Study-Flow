@@ -1,0 +1,23 @@
+{% extends "planner/layout.html" %}
+
+{% block title %}Register{% endblock %}
+
+{% block body %}
+<section class="auth-panel panel">
+    <div>
+        <p class="eyebrow">Get started</p>
+        <h1>Create an account</h1>
+        <p class="page-subtitle">Set up your StudyFlow workspace.</p>
+    </div>
+
+    <form method="POST" class="form-stack">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        <div><label class="form-label">Username</label>{{ form.username }}{{ form.username.errors }}</div>
+        <div><label class="form-label">Email</label>{{ form.email }}{{ form.email.errors }}</div>
+        <div><label class="form-label">Password</label>{{ form.password1 }}{{ form.password1.errors }}</div>
+        <div><label class="form-label">Confirm password</label>{{ form.password2 }}{{ form.password2.errors }}</div>
+        <button class="btn btn-primary w-100">Register</button>
+    </form>
+</section>
+{% endblock %}

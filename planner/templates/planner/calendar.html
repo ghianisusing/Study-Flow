@@ -1,0 +1,39 @@
+{% extends "planner/layout.html" %}
+
+{% block title %}Calendar{% endblock %}
+
+{% block body %}
+<header class="page-header">
+    <div>
+        <p class="eyebrow">Calendar</p>
+        <h1>{{ month_name }} {{ year }}</h1>
+        <p class="page-subtitle">A month view of your assignment deadlines.</p>
+    </div>
+    <div class="button-group">
+        <a class="btn btn-soft btn-icon" href="?year={{ prev_year }}&month={{ prev_month }}" aria-label="Previous month"><i class="bi bi-chevron-left"></i></a>
+        <a class="btn btn-soft btn-icon" href="?year={{ next_year }}&month={{ next_month }}" aria-label="Next month"><i class="bi bi-chevron-right"></i></a>
+    </div>
+</header>
+
+<section class="calendar-panel">
+    <div class="calendar-weekdays">
+        <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+    </div>
+    <div class="calendar-grid">
+        {% for week in weeks %}
+            {% for cell in week %}
+            <div class="calendar-cell {% if not cell.day %}is-muted{% endif %} {% if cell.day == today.day and month == today.month and year == today.year %}is-today{% endif %}">
+                {% if cell.day %}
+                <div class="calendar-date">{{ cell.day }}</div>
+                <div class="calendar-items">
+                    {% for assignment in cell.assignments %}
+                    <a href="{% url 'subject_detail' assignment.subject.id %}" style="--subject-color: {{ assignment.subject.color }};">{{ assignment.title }}</a>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

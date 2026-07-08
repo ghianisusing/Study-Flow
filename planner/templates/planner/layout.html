@@ -1,0 +1,68 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="{% if app_profile and app_profile.dark_mode %}dark{% else %}light{% endif %}">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}StudyFlow{% endblock %}</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+    <link href="{% static 'planner/styles.css' %}" rel="stylesheet">
+</head>
+
+<body class="app-body {% if app_profile and app_profile.dark_mode %}theme-dark{% endif %}">
+    <nav class="navbar navbar-expand-lg app-navbar sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'index' %}">
+                <span class="brand-mark"><i class="bi bi-journal-bookmark-fill"></i></span>
+                <span>StudyFlow</span>
+            </a>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+                aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarNav">
+                {% if user.is_authenticated %}
+                <ul class="navbar-nav app-nav ms-auto align-items-lg-center">
+                    <li class="nav-item"><a class="nav-link" href="{% url 'index' %}"><i
+                                class="bi bi-grid-1x2"></i>Dashboard</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'subjects' %}"><i
+                                class="bi bi-book"></i>Subjects</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'calendar' %}"><i
+                                class="bi bi-calendar3"></i>Calendar</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'profile' %}"><i
+                                class="bi bi-sliders"></i>Settings</a></li>
+                    <li class="nav-item user-pill"><i class="bi bi-person-circle"></i>{{ user.username }}</li>
+                    <li class="nav-item"><a class="btn btn-soft btn-sm" href="{% url 'logout' %}">Logout</a></li>
+                </ul>
+                {% else %}
+                <ul class="navbar-nav app-nav ms-auto align-items-lg-center">
+                    <li class="nav-item"><a class="nav-link" href="{% url 'login' %}">Login</a></li>
+                    <li class="nav-item"><a class="btn btn-primary btn-sm" href="{% url 'register' %}">Register</a></li>
+                </ul>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <main id="page-content" class="container app-shell">
+        {% block body %}{% endblock %}
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{% static 'planner/navigation.js' %}"></script>
+    <script src="{% static 'planner/subject_detail.js' %}"></script>
+
+
+    {% block script %}{% endblock %}
+</body>
+
+</html>

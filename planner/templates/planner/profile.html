@@ -1,0 +1,51 @@
+{% extends "planner/layout.html" %}
+
+{% block title %}Profile Settings{% endblock %}
+
+{% block body %}
+<header class="page-header">
+    <div>
+        <p class="eyebrow">Settings</p>
+        <h1>Profile and preferences</h1>
+        <p class="page-subtitle">Control your account details, reminders, and theme.</p>
+    </div>
+</header>
+
+<section class="panel settings-panel">
+    <form method="POST" class="form-stack">
+        {% csrf_token %}
+        {{ user_form.non_field_errors }}
+        {{ profile_form.non_field_errors }}
+
+        <div class="settings-grid">
+            <div>
+                <label class="form-label">Username</label>
+                {{ user_form.username }}
+                {{ user_form.username.errors }}
+            </div>
+            <div>
+                <label class="form-label">Email</label>
+                {{ user_form.email }}
+                {{ user_form.email.errors }}
+            </div>
+            <div>
+                <label class="form-label">Due-soon reminder window</label>
+                {{ profile_form.due_soon_days }}
+                {{ profile_form.due_soon_days.errors }}
+            </div>
+            <label class="toggle-card" for="{{ profile_form.dark_mode.id_for_label }}">
+                <span><i class="bi bi-moon-stars"></i></span>
+                <div>
+                    <strong>Dark mode</strong>
+                    <small>Use the darker StudyFlow theme.</small>
+                </div>
+                {{ profile_form.dark_mode }}
+            </label>
+        </div>
+
+        <div class="form-footer">
+            <button class="btn btn-primary" type="submit"><i class="bi bi-check2"></i> Save settings</button>
+        </div>
+    </form>
+</section>
+{% endblock %}

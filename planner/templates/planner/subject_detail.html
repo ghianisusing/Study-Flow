@@ -1,0 +1,130 @@
+{% extends "planner/layout.html" %}
+{% load static %}
+
+{% block title %}{{ subject.name }}{% endblock %}
+
+{% block body %}
+<a href="{% url 'subjects' %}" class="btn btn-soft mb-3"><i class="bi bi-arrow-left"></i> Back</a>
+
+<header class="subject-hero" style="--subject-color: {{ subject.color }};">
+    <div>
+        <p class="eyebrow">Subject</p>
+        <h1>{{ subject.name }}</h1>
+        <p class="page-subtitle">Created {{ subject.created_at|date:"M d, Y" }}</p>
+    </div>
+    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#assignmentModal"><i class="bi bi-plus-lg"></i> Add assignment</button>
+</header>
+
+<section class="panel filter-panel">
+    <form method="GET" class="filter-bar">
+        <div class="filter-search">
+            <label class="form-label" for="assignment-search">Search</label>
+            <input id="assignment-search" type="search" name="q" value="{{ query }}" class="form-control" placeholder="Search title or notes">
+        </div>
+        <div>
+            <label class="form-label" for="assignment-status">Status</label>
+            <select id="assignment-status" name="status" class="form-select">
+                <option value="all" {% if status == "all" %}selected{% endif %}>All</option>
+                <option value="pending" {% if status == "pending" %}selected{% endif %}>Pending</option>
+                <option value="completed" {% if status == "completed" %}selected{% endif %}>Completed</option>
+                <option value="overdue" {% if status == "overdue" %}selected{% endif %}>Overdue</option>
+                <option value="due_soon" {% if status == "due_soon" %}selected{% endif %}>Due soon</option>
+            </select>
+        </div>
+        <div>
+            <label class="form-label" for="assignment-sort">Sort</label>
+            <select id="assignment-sort" name="sort" class="form-select">
+                <option value="due_asc" {% if sort == "due_asc" %}selected{% endif %}>Due date first</option>
+                <option value="due_desc" {% if sort == "due_desc" %}selected{% endif %}>Due date last</option>
+                <option value="title" {% if sort == "title" %}selected{% endif %}>Title</option>
+                <option value="created" {% if sort == "created" %}selected{% endif %}>Newest</option>
+            </select>
+        </div>
+        <div class="filter-actions">
+            <button class="btn btn-primary" type="submit"><i class="bi bi-funnel"></i> Apply</button>
+            <a class="btn btn-soft" href="{% url 'subject_detail' subject.id %}">Reset</a>
+        </div>
+    </form>
+</section>
+
+<div class="section-heading">
+    <div>
+        <p class="eyebrow">Assignments</p>
+        <h2>{{ page_obj.paginator.count }} result{{ page_obj.paginator.count|pluralize }}</h2>
+    </div>
+</div>
+
+{% if assignments %}
+<section class="assignment-list">
+    {% for assignment in assignments %}
+    <article id="assignment-{{ assignment.id }}" class="assignment-card {% if assignment.completed %}is-complete{% elif assignment.due_date < today %}is-overdue{% endif %}" data-overdue="{% if assignment.due_date < today %}true{% else %}false{% endif %}">
+        <div class="assignment-content">
+            <div>
+                <h3 id="title-{{ assignment.id }}" class="{% if assignment.completed %}text-decoration-line-through text-muted{% endif %}">{{ assignment.title }}</h3>
+                {% if assignment.description %}<p>{{ assignment.description }}</p>{% endif %}
+                <small><i class="bi bi-calendar3"></i> Due {{ assignment.due_date|date:"M d, Y" }}</small>
+            </div>
+            {% if assignment.completed %}
+            <span id="badge-{{ assignment.id }}" class="status-badge complete">Completed</span>
+            {% elif assignment.due_date < today %}
+            <span id="badge-{{ assignment.id }}" class="status-badge overdue">Overdue</span>
+            {% else %}
+            <span id="badge-{{ assignment.id }}" class="status-badge pending">Pending</span>
+            {% endif %}
+        </div>
+        <div class="assignment-actions">
+            <button id="button-{{ assignment.id }}" class="btn btn-soft-success btn-sm toggle-btn" data-id="{{ assignment.id }}">
+                {% if assignment.completed %}Mark incomplete{% else %}Mark complete{% endif %}
+            </button>
+            <a href="{% url 'edit_assignment' assignment.id %}" class="btn btn-soft btn-icon btn-sm" aria-label="Edit {{ assignment.title }}"><i class="bi bi-pencil"></i></a>
+            <form method="POST" action="{% url 'delete_assignment' assignment.id %}" onsubmit="return confirm('Delete this assignment?');">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-ghost-danger btn-icon btn-sm" aria-label="Delete {{ assignment.title }}"><i class="bi bi-trash"></i></button>
+            </form>
+        </div>
+    </article>
+    {% endfor %}
+</section>
+
+{% if page_obj.paginator.num_pages > 1 %}
+<nav class="pagination-wrap" aria-label="Assignment pages">
+    <ul class="pagination justify-content-center">
+        <li class="page-item {% if not page_obj.has_previous %}disabled{% endif %}"><a class="page-link" href="?{% if query_params %}{{ query_params }}&{% endif %}page={% if page_obj.has_previous %}{{ page_obj.previous_page_number }}{% else %}1{% endif %}">Previous</a></li>
+        {% for page_number in page_obj.paginator.page_range %}
+        <li class="page-item {% if page_number == page_obj.number %}active{% endif %}"><a class="page-link" href="?{% if query_params %}{{ query_params }}&{% endif %}page={{ page_number }}">{{ page_number }}</a></li>
+        {% endfor %}
+        <li class="page-item {% if not page_obj.has_next %}disabled{% endif %}"><a class="page-link" href="?{% if query_params %}{{ query_params }}&{% endif %}page={% if page_obj.has_next %}{{ page_obj.next_page_number }}{% else %}{{ page_obj.paginator.num_pages }}{% endif %}">Next</a></li>
+    </ul>
+</nav>
+{% endif %}
+{% else %}
+<section class="empty-state panel">
+    <i class="bi bi-clipboard-plus"></i>
+    <h2>No assignments found</h2>
+    <p>Add a new assignment or adjust your filters.</p>
+</section>
+{% endif %}
+
+<div class="modal fade" id="assignmentModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form method="POST" action="{% url 'create_assignment' subject.id %}">
+                {% csrf_token %}
+                <div class="modal-header">
+                    <h5 class="modal-title">Add Assignment</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body form-stack">
+                    <div><label class="form-label">Title</label><input name="title" class="form-control" required></div>
+                    <div><label class="form-label">Description</label><textarea name="description" class="form-control" rows="3"></textarea></div>
+                    <div><label class="form-label">Due Date</label><input type="date" name="due_date" class="form-control" required></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-soft" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Create assignment</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

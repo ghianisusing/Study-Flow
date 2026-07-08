@@ -1,0 +1,120 @@
+{% extends "planner/layout.html" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block body %}
+<header class="page-header hero-panel">
+    <div>
+        <p class="eyebrow">Dashboard</p>
+        <h1>Welcome back, {{ user.username }}</h1>
+        <p class="page-subtitle">Track assignments, deadlines, and progress from one calm workspace.</p>
+    </div>
+    <a href="{% url 'subjects' %}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Add work</a>
+</header>
+
+<section class="stats-grid" aria-label="Study summary">
+    <article class="stat-card">
+        <span class="stat-icon"><i class="bi bi-book"></i></span>
+        <div><p>Subjects</p><strong>{{ subject_count }}</strong></div>
+    </article>
+    <article class="stat-card">
+        <span class="stat-icon"><i class="bi bi-list-check"></i></span>
+        <div><p>Assignments</p><strong>{{ assignment_count }}</strong></div>
+    </article>
+    <article class="stat-card success">
+        <span class="stat-icon"><i class="bi bi-check2-circle"></i></span>
+        <div><p>Completed</p><strong>{{ completed_count }}</strong></div>
+    </article>
+    <article class="stat-card warning">
+        <span class="stat-icon"><i class="bi bi-hourglass-split"></i></span>
+        <div><p>Pending</p><strong>{{ pending_count }}</strong></div>
+    </article>
+</section>
+
+<div class="dashboard-layout">
+    <section class="panel progress-panel">
+        <div class="panel-heading">
+            <div>
+                <p class="eyebrow">Progress</p>
+                <h2>Overall completion</h2>
+            </div>
+            <strong>{{ progress }}%</strong>
+        </div>
+        <div class="progress study-progress" aria-label="Overall progress">
+            <div class="progress-bar" role="progressbar" style="width: {{ progress }}%;" aria-valuenow="{{ progress }}" aria-valuemin="0" aria-valuemax="100"></div>
+        </div>
+    </section>
+
+    <section class="panel reminder-panel">
+        <div class="panel-heading">
+            <div>
+                <p class="eyebrow">Due Soon</p>
+                <h2>Next {{ due_soon_days }} days</h2>
+            </div>
+        </div>
+        {% if due_soon %}
+        <div class="clean-list">
+            {% for assignment in due_soon %}
+            <a class="list-item" href="{% url 'subject_detail' assignment.subject.id %}">
+                <span class="color-dot" style="background: {{ assignment.subject.color }};"></span>
+                <div><strong>{{ assignment.title }}</strong><small>{{ assignment.subject.name }}</small></div>
+                <time>{{ assignment.due_date|date:"M d" }}</time>
+            </a>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="empty-text">No urgent assignments in your reminder window.</p>
+        {% endif %}
+    </section>
+</div>
+
+<div class="content-grid">
+    <section class="panel">
+        <div class="panel-heading">
+            <div>
+                <p class="eyebrow">Upcoming</p>
+                <h2>Next assignments</h2>
+            </div>
+            <span class="metric-pill">{{ overdue_count }} overdue</span>
+        </div>
+        {% if assignments %}
+        <div class="clean-list">
+            {% for assignment in assignments %}
+            <a class="list-item" href="{% url 'subject_detail' assignment.subject.id %}">
+                <span class="color-dot" style="background: {{ assignment.subject.color }};"></span>
+                <div><strong>{{ assignment.title }}</strong><small>{{ assignment.subject.name }}</small></div>
+                <time>{{ assignment.due_date|date:"M d" }}</time>
+            </a>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="empty-text">No assignments yet.</p>
+        {% endif %}
+    </section>
+
+    <section class="panel">
+        <div class="panel-heading">
+            <div>
+                <p class="eyebrow">Charts</p>
+                <h2>Completion by subject</h2>
+            </div>
+        </div>
+        {% if chart_rows %}
+        <div class="chart-list">
+            {% for row in chart_rows %}
+            <div class="chart-row">
+                <div class="chart-label">
+                    <span class="color-dot" style="background: {{ row.subject.color }};"></span>
+                    <div><strong>{{ row.subject.name }}</strong><small>{{ row.completed }}/{{ row.total }} complete</small></div>
+                </div>
+                <div class="chart-track"><div class="chart-fill" style="width: {{ row.percent }}%; background: {{ row.subject.color }};"></div></div>
+                <span>{{ row.percent }}%</span>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="empty-text">Create subjects and assignments to see chart data.</p>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}
